@@ -14,9 +14,12 @@ const t = useTranslations(lang);
 
 const title = pick(entry.data, "title", lang);
 const intro = pick(entry.data, "intro", lang);
-const yearLabel = entry.data.year_end
-  ? `${entry.data.year_start}–${entry.data.year_end}`
-  : `${entry.data.year_start}–${t("meta.ongoing")}`;
+const yearLabel =
+  entry.data.year_end && entry.data.year_end !== entry.data.year_start
+    ? `${entry.data.year_start}–${entry.data.year_end}`
+    : entry.data.year_end
+      ? `${entry.data.year_start}`
+      : `${entry.data.year_start}–${t("meta.ongoing")}`;
 
 const photos = entry.data.photos.length ? await getEntries(entry.data.photos) : [];
 
@@ -49,14 +52,14 @@ const { Content } = await render(entry);
         const href = pathFor(lang, `/works/${entry.id}/${p.id}`);
         return (
           <a href={href} class="block hover:!border-b-transparent group">
-            <div class="aspect-[4/5] overflow-hidden bg-[var(--color-line)]">
-              <Img
-                src={p.data.image}
-                alt={alt}
-                preset="medium"
-                class="h-full w-full object-cover transition-[opacity] duration-500 group-hover:opacity-90"
-              />
-            </div>
+            <Img
+              src={p.data.image}
+              alt={alt}
+              preset="medium"
+              width={p.data.width}
+              height={p.data.height}
+              class="w-full transition-[opacity] duration-500 group-hover:opacity-90"
+            />
             {cap && <p class="meta mt-2">{cap}</p>}
           </a>
         );

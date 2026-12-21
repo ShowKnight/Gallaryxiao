@@ -32,16 +32,14 @@ const href = pathFor(lang, `/journal/${year}/${month}/${entry.id.split("/").pop(
   <div class="col-span-12 md:col-span-9">
     <a href={href} class="block hover:!border-b-transparent group">
       {cover && (
-        <div class="aspect-[3/2] overflow-hidden bg-[var(--color-line)] mb-5">
-          <Img
-            src={cover}
-            alt={coverAlt}
-            preset="medium"
-            class="h-full w-full object-cover transition-[opacity] duration-500 group-hover:opacity-90"
-          />
-        </div>
+        <Img
+          src={cover}
+          alt={coverAlt}
+          preset="medium"
+          class="w-full mb-3 transition-[opacity] duration-500 group-hover:opacity-90"
+        />
       )}
-      <h3 class="font-serif text-xl md:text-2xl">{title}</h3>
+      <h3 class="font-serif text-base">{title}</h3>
       {photos.length > 1 && (
         <p class="meta mt-2">{photos.length} {lang === "zh" ? "张" : "photos"}</p>
       )}

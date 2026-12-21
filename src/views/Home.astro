@@ -23,9 +23,11 @@ const heroAlt = heroSeries ? pick(heroSeries.data, "cover_alt", lang) || pick(he
 const heroTitle = heroSeries ? pick(heroSeries.data, "title", lang) : "";
 const heroIntro = heroSeries ? pick(heroSeries.data, "intro", lang) : "";
 const heroYear = heroSeries
-  ? heroSeries.data.year_end
+  ? heroSeries.data.year_end && heroSeries.data.year_end !== heroSeries.data.year_start
     ? `${heroSeries.data.year_start}–${heroSeries.data.year_end}`
-    : `${heroSeries.data.year_start}–${t("meta.ongoing")}`
+    : heroSeries.data.year_end
+      ? `${heroSeries.data.year_start}`
+      : `${heroSeries.data.year_start}–${t("meta.ongoing")}`
   : "";
 ---
 
@@ -37,19 +39,19 @@ const heroYear = heroSeries
         href={pathFor(lang, `/works/${heroSeries.id}`)}
         class="block hover:!border-b-transparent group"
       >
-        <div class="aspect-[3/2] overflow-hidden bg-[var(--color-line)]">
-          <Img
-            src={heroSeries.data.cover}
-            alt={heroAlt}
-            preset="large"
-            loading="eager"
-            fetchpriority="high"
-            class="h-full w-full object-cover transition-[opacity] duration-700 group-hover:opacity-95"
-          />
-        </div>
-        <div class="mt-8 max-w-[40rem]">
-          <p class="meta">{heroYear}</p>
-          <h1 class="mt-2 font-serif text-3xl md:text-5xl leading-tight">{heroTitle}</h1>
+        <Img
+          src={heroSeries.data.cover}
+          alt={heroAlt}
+          preset="large"
+          loading="eager"
+          fetchpriority="high"
+          class="w-full transition-[opacity] duration-700 group-hover:opacity-95"
+        />
+        <div class="mt-3 max-w-[40rem]">
+          <div class="flex items-baseline gap-3">
+            <h1 class="font-serif text-base">{heroTitle}</h1>
+            <span class="meta whitespace-nowrap">{heroYear}</span>
+          </div>
           {heroIntro && (
             <p class="mt-4 font-serif text-lg text-[var(--color-mute)] leading-snug line-clamp-3">
               {heroIntro}
