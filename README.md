@@ -191,7 +191,7 @@ scripts/
    - Build output directory: `dist`
 4. **Environment variables** 加：
    - `SITE_URL` = `https://shellyxiao.com`（或你的正式域名）
-   - `PUBLIC_IMAGE_HOST` = `tos-cn-i-XXXX.volccdn.com`（火山 veImageX 给你的访问域名）
+   - `PUBLIC_IMAGE_HOST` = `pub-a6de795a4ab3442a9b5dcf6b86d3a523.r2.dev`（R2 公开域名，换自定义域名时改这里）
    - `IMAGE_HOST` = 同上
    - `NODE_VERSION` = `22`
 5. 点 **Save and Deploy**，几分钟后给你一个 `xxx.pages.dev` 地址。
@@ -201,18 +201,24 @@ scripts/
 
 ## 图片托管
 
-**当前方案：图片放进仓库，GitHub Pages 托管。** 流程见上面「添加一张新照片」——
-`npm run prep` 压缩 → 放进 `src/content/photos/_media/` → Astro 构建时再优化成 WebP/多尺寸。
+**当前方案：Cloudflare R2（2026-12-21 启用）。** 展示图放 R2 bucket
+`gallaryxiao-photos`（账号 lonqisi@gmail.com，APAC，Standard），仓库只存
+代码 + markdown，几千张照片也不会撞 GitHub Pages 的 1GB 上限。
+免费额度：10GB 存储、100 万次 Class A、1000 万次 Class B / 月，流量免费；
+已设 $1 / $5 预算告警到 lonqisi@gmail.com。
 
-这个方案对几百张照片、温和访问量完全够用（GitHub Pages 站点上限 1GB、流量
-100GB/月）。**铁律只有一条：进仓库前必须 `npm run prep` 压缩，绝不 commit 相机原图。**
+公开地址（r2.dev 开发子域，正式域名定下来后换自定义域名）：
+`https://pub-a6de795a4ab3442a9b5dcf6b86d3a523.r2.dev/<文件名>`
 
-### 未来若要换 CDN（火山 veImageX / Cloudflare 等）
+加照片流程：
 
-当照片量逼近 1GB、或想要访问时实时裁图，再考虑迁到 CDN。代码已经为此留好口子：
-`src/lib/image.ts` 的 `imageUrl()` 会处理远程 URL，`image:` 字段同时支持本地路径和
-`https://` URL。届时把 `image:` 改成 CDN URL 即可，组件代码不用动。
-（veImageX 的服务 / 模板 / 上传脚本 `scripts/upload.mjs` 已经写好，需要时启用。）
+1. `npm run prep -- <原图> --out /tmp/prepped` —— 压到长边 2400、剥 EXIF/GPS
+2. `npm run upload -- /tmp/prepped/*.jpg` —— 传到 R2，打印公开 URL
+   （需先在 `.env.local` 配 R2 S3 token，见 `scripts/upload.mjs` 头部说明；
+   也可以在 Cloudflare dashboard 的 bucket 页面手动 Upload）
+3. 照片 markdown 的 `image:` 填打印出的 URL，并补 `width` / `height`
+
+**铁律：相机原图永远不进仓库、也不上 R2，只传 prep 压好的展示版。**
 
 ---
 
@@ -224,5 +230,5 @@ scripts/
 - [ ] 自定义字体托管（思源宋体 / 思源黑体 woff2 放到 `public/fonts/`，在 `global.css` 里 `@font-face`）
 - [ ] 标签聚合页 `/tags/[tag]`
 - [ ] 站内搜索（Pagefind，纯静态、无后端）
-- [ ] 一个 `npm run upload-photo` 交互式 CLI（上传到 veImageX + 生成 markdown）
+- [ ] 一个 `npm run upload-photo` 交互式 CLI（上传到 R2 + 生成 markdown）
 - [ ] 一个 `npm run new-photo` 交互式 CLI，让作者不用记 frontmatter
